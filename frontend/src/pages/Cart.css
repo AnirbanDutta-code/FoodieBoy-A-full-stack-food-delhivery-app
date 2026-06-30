@@ -28,7 +28,6 @@
   color: var(--text-color);
   margin-bottom: 15px;
 }
-
 .empty-state p {
   color: var(--text-muted);
   margin-bottom: 30px;

@@ -32,14 +32,7 @@ export default function Home({ user }) {
         </div>
       </section>
 
-      {/* Call to Action */}
-      <section className="cta">
-        <h2>Ready to Order?</h2>
-        <p>Join thousands of satisfied customers and enjoy delicious food delivered to your door</p>
-        <Link to="/restaurants" className="btn btn-primary btn-large">
-          Start Ordering Now
-        </Link>
-      </section>
+
     </div>
   )
 }

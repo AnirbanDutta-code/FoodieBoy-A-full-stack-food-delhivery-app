@@ -1,8 +1,7 @@
-import React from "react";
 import { Star } from "lucide-react";
 import "./MenuItem.css";
 
-export default function MenuItem({ food, addToCart, restaurantName }) {
+export default function MenuItem({ food, addToCart }) {
   return (
     <div className="menu-item">
       <div className="item-details">
@@ -33,7 +32,7 @@ export default function MenuItem({ food, addToCart, restaurantName }) {
             <img src={food.foodImage} className="foodimg" alt={food.name} />
             <button
               className="add-to-cart-btn"
-              onClick={() => addToCart(food, restaurantName)}
+              onClick={() => addToCart(food)}
             >
               ADD <span className="plus">+</span>
             </button>
@@ -41,7 +40,7 @@ export default function MenuItem({ food, addToCart, restaurantName }) {
         ) : (
           <button
             className="add-to-cart-btn no-image"
-            onClick={() => addToCart(food, restaurantName)}
+            onClick={() => addToCart(food)}
           >
             ADD <span className="plus">+</span>
           </button>

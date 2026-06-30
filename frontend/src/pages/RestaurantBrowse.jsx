@@ -18,7 +18,7 @@ export default function RestaurantBrowse({ cart, setCart }) {
       const mockRestaurants = response.data.data;
       setRestaurants(mockRestaurants);
 
-      console.log(response.data.data);
+
     } catch (err) {
       console.log(err);
       const mockRestaurants = [
@@ -49,7 +49,6 @@ export default function RestaurantBrowse({ cart, setCart }) {
           ],
         },
       ];
-      console.log("done");
       setRestaurants(mockRestaurants);
     }
   }
@@ -59,12 +58,11 @@ export default function RestaurantBrowse({ cart, setCart }) {
   }, []);
 
 
-
-  const addToCart = (item, restaurantName) => {
+  const addToCart = (item) => {
     const existingItemIndex = cart.findIndex(
-      (cartItem) => (cartItem.id) === (item.id)
+      (cartItem) => (cartItem._id) === (item._id)
     );
-
+    console.log(cart)
     if (existingItemIndex > -1) {
       const newCart = [...cart];
       newCart[existingItemIndex] = {
@@ -75,7 +73,6 @@ export default function RestaurantBrowse({ cart, setCart }) {
     } else {
       const cartItem = {
         ...item,
-        restaurantName,
         quantity: 1,
         cartId: Date.now(),
       };

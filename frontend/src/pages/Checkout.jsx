@@ -4,7 +4,7 @@ import { CheckCircle2, Wallet, Banknote, ShieldCheck, ArrowLeft, Loader2 } from 
 import { orderAPI } from "../services/api";
 import "./Checkout.css";
 
-export default function Checkout({ cart, setCart }) {
+export default function Checkout({ cart }) {
   const [paymentType, setPaymentType] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +19,7 @@ export default function Checkout({ cart, setCart }) {
   }, [cart, success, navigate]);
 
   // Extract restaurant ID from cart items
-  const restaurentId = cart[0]?.restaurent || cart[0]?.restaurant;
+  const restaurentId = cart[0]?.restaurent;
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
   const deliveryFee = subtotal > 0 ? 50 : 0;
@@ -40,6 +40,7 @@ export default function Checkout({ cart, setCart }) {
     }));
 
     try {
+      console.log(cart)
       const response = await orderAPI.createOrder({
         foodInfo,
         restaurentId,

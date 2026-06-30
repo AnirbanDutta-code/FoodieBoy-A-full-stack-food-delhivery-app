@@ -21,7 +21,7 @@ export default function Register({ setUser }) {
     setFormData(prev => ({
       ...prev,
       [name]: type === 'file' ? files[0] : value
-    }))
+    })) 
   }
 
   const handleSubmit = async (e) => {
@@ -40,7 +40,7 @@ export default function Register({ setUser }) {
 
       const response = await authAPI.register(formDataObj)
       const userData = response.data.data
-      console.log(response.data)
+
       localStorage.setItem('user', JSON.stringify(userData.user))
       localStorage.setItem('token', userData.accessToken)
 

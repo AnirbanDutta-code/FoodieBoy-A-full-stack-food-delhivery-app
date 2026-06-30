@@ -56,12 +56,11 @@ const getAllFood = asyncHandler(async (req, res) => {
 
   const restaurentId = await Restaurent.findOne({ "belongsTo": userId }).select("_id");
   console.log(restaurentId._id)
-  const food = await Food.find({ "restaurent": restaurentId });
+  const food = await Food.find({ "restaurent": restaurentId }).select("-createdAt -__v -updatedAt");
   if (!food) {
     throw new ApiError(400, "No food belogs to this restaurent");
   }
-  console.log(food);
-
+  console.log(food)
   return res
     .status(200)
     .json(new ApiResponse(200, food, "foods fetched successful"));
@@ -77,7 +76,7 @@ const getFoodList = asyncHandler(async (req, res) => {
   const restaurentId = req.query.id
   console.log(restaurentId)
 
-  const foods = await Food.find({ "restaurent": restaurentId })
+  const foods = await Food.find({ "restaurent": restaurentId }).select("-createdAt -__v -updatedAt")
   console.log(foods)
 
   return res
@@ -85,7 +84,6 @@ const getFoodList = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, foods, "foods fetched successfully"))
 
 })
-
 
 const listFoods = asyncHandler(async (req, res) => {
 

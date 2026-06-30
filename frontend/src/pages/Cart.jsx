@@ -83,6 +83,9 @@ export default function Cart({ cart, setCart }) {
               ))}
             </div>
           ))}
+          <div>
+            
+          </div>
         </div>
 
         <div className="cart-summary">
@@ -103,15 +106,12 @@ export default function Cart({ cart, setCart }) {
             <span>Total</span>
             <span>₹{total}</span>
           </div>
-          <button 
+          <button
             className="btn btn-primary btn-checkout"
             onClick={() => navigate('/checkout')}
           >
             Proceed to Checkout
           </button>
-          <Link to="/restaurants" className="btn btn-secondary">
-            Continue Shopping
-          </Link>
         </div>
       </div>
     </div>

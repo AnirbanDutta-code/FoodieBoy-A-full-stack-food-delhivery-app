@@ -60,5 +60,8 @@ export const razorpayAPI = {
   verifyPayment: (data) => api.post('/payment/paymentverify', data)
 }
 
+export const aiChat = {
+  chatWithModel: (data) => api.post("/ai/chat", data)
+}
+
 export default api
-2

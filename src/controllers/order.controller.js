@@ -44,7 +44,8 @@ const calculateOrderPrice = async (orderItems) => {
 
 
 const orderFood = asyncHandler(async (req, res) => {
-    const {foodInfo, restaurentId, paymentType} = req.body;
+    const { foodInfo, restaurentId, paymentType } = req.body;
+    console.log(req.body)
 
     if (!foodInfo || !restaurentId || !paymentType) {
         throw new ApiError(400, "all fields are required");

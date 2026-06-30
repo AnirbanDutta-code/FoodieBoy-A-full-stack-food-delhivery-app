@@ -43,6 +43,8 @@ import foodRouter from "./src/routes/foodItems.route.js"
 import orderRouter from "./src/routes/order.route.js"
 import cartRouter from "./src/routes/cart.route.js"
 import razorpayRouter from "./src/routes/razorpay.route.js"
+import aiRouter from "./src/routes/ai.route.js"
+import testRouter from  "./src/routes/test.route.js"
 
 app.use("/api/users", userRouter)
 app.use("/api/restaurent", restaurentRouter)
@@ -51,4 +53,6 @@ app.use("/api/order", orderRouter)
 app.use("/api/foods", foodRouter)
 app.use("/api/cart", cartRouter)
 app.use("/api/payment", razorpayRouter)
+app.use("/api/ai", aiRouter)
+app.use("/api/test", testRouter)
 export { app }

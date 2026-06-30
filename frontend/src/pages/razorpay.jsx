@@ -47,7 +47,7 @@ export default function Razorpay({ setCart }) {
                 key: payment.key,
                 amount: payment.amount,
                 currency: payment.currency,
-                name: "Acme Corp",
+                name: "Anirban Dutta",
                 description: "Test Transaction",
                 order_id: payment.id,
                 callback_url: "http://127.0.0.1:8000/api/payment/paymentverify",
@@ -126,8 +126,8 @@ export default function Razorpay({ setCart }) {
             <div className="payment-glass-card">
                 <div className="payment-card-header">
                     <AlertOctagon size={50} className="redalert" />
-                    <h1 className="redalert-text"> The payment Getway is fake , No Money will be debited</h1>
-                    <p className="security-badge">Enter the amount below to donate or support </p>
+                    <h1 className="redalert-text"> This payment getway is For test only  , No real money will be debited</h1>
+                    {/* <p className="security-badge">Enter the amount below to donate or support </p> */}
                 </div>
 
                 <div className="payment-card-body">

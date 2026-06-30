@@ -15,6 +15,7 @@ import OrderHistory from './pages/OrderHistory'
 import YourOrders from './pages/YourOrders'
 import Razorpay from './pages/razorpay'
 import PageTransition from './components/PageTransition'
+import AiChatBubble from './components/AiChatBubble'
 
 function App() {
   const [user, setUser] = useState(() => {
@@ -94,6 +95,7 @@ function App() {
           </Routes>
         </main>
         <Footer />
+        <AiChatBubble cart={cart} setCart={setCart} />
       </div>
     </Router>
   )
