@@ -8,11 +8,14 @@ import mongoose from "mongoose";
 // import { restaurantAPI } from "../../frontend/src/services/api.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
-const registerAsRestaurent = asyncHandler(async (req, res) => {
-  const { name, openingTime, closingTime } = req.body;
 
-  if ((!name, !openingTime, !closingTime)) {
-    throw new ApiError(401, "all fileds are required ");
+//  ========== Register Account as restaurent ===========
+
+const registerAsRestaurent = asyncHandler(async (req, res) => {
+  const { name, openingTime, closingTime, lat, lng } = req.body;
+
+  if (!name || !openingTime || !closingTime || !lat || !lng) {
+    throw new ApiError(401, "all fields are required");
   }
 
   if (!req.userDetails) {
@@ -35,6 +38,7 @@ const registerAsRestaurent = asyncHandler(async (req, res) => {
     throw new ApiError(400, "only one retaurent can be registred per user");
   }
 
+
   let cloudImage;
   const imagePath = req.files?.image[0].path;
   cloudImage = await uploadOnCloudinary(imagePath);
@@ -45,6 +49,10 @@ const registerAsRestaurent = asyncHandler(async (req, res) => {
     openingTime: openingTime,
     closingTime: closingTime,
     image: cloudImage?.url,
+    location: {
+      type: "Point",
+      coordinates: [lng, lat]
+    }
   });
 
   if (!createdRestaurent) {
@@ -74,6 +82,7 @@ const registerAsRestaurent = asyncHandler(async (req, res) => {
     );
 });
 
+
 const getAllRestaurent = asyncHandler(async (req, res) => {
   const restaurents = await Restaurent.find();
 
@@ -88,4 +97,46 @@ const getAllRestaurent = asyncHandler(async (req, res) => {
     );
 });
 
-export { registerAsRestaurent, getAllRestaurent };
+
+// ======== Get Nearby Restaurants (GeoJSON $nearSphere) =========
+
+const getNearbyRestaurents = asyncHandler(async (req, res) => {
+  const { lat, lng, radius = 5000 } = req.query; // radius in meters, default 5km
+
+  if (!lat || !lng) {
+    throw new ApiError(400, "lat and lng query params are required");
+  }
+
+  const latitude = parseFloat(lat);
+  const longitude = parseFloat(lng);
+  const maxDistance = parseInt(radius);
+
+  if (isNaN(latitude) || isNaN(longitude)) {
+    throw new ApiError(400, "lat and lng must be valid numbers");
+  }
+
+  // $nearSphere returns documents sorted nearest → farthest automatically
+  const restaurents = await Restaurent.find({
+    location: {
+      $nearSphere: {
+        $geometry: {
+          type: "Point",
+          coordinates: [longitude, latitude], // GeoJSON: [lng, lat]
+        },
+        $maxDistance: 10000, // in meters
+      },
+    },
+  });
+
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        restaurents,
+        `Found ${restaurents.length} restaurant(s) within ${maxDistance / 1000}km`
+      )
+    );
+});
+
+export { registerAsRestaurent, getAllRestaurent, getNearbyRestaurents };

@@ -15,17 +15,11 @@ const AiChatBubble = ({ cart, setCart }) => {
   const messagesEndRef = useRef(null);
 
 
-
+  // ========= handel condition action for  ADD_TO_CART
   const handelAction = (action) => {
     switch (action.type) {
       case "ADD_TO_CART":
         addToCartByAI(action.payload.item, cart, setCart);
-        break;
-      case "banana":
-        console.log("This is a common fruit.");
-        break;
-      case "cherry":
-        console.log("This is a small fruit.");
         break;
       default:
         console.log("Unknown action");
@@ -33,14 +27,16 @@ const AiChatBubble = ({ cart, setCart }) => {
 
   }
 
+  // scroll for new massage
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
-
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
 
+
+  //==== handel massage submit to FoodieAI=== 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
     if (!messageText.trim() || isLoading) return;
@@ -59,6 +55,7 @@ const AiChatBubble = ({ cart, setCart }) => {
         const botText = response.data.data.text;
 
         if (response.data.data.action?.type) {
+          // here is calling action handeling
           handelAction(response.data.data.action)
         }
         setMessages((prev) => [...prev, { message: botText, author: 'bot' }]);
@@ -77,6 +74,7 @@ const AiChatBubble = ({ cart, setCart }) => {
     setMessageText(e.target.value);
   };
 
+  // ==== handel close icon action====
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
@@ -87,8 +85,10 @@ const AiChatBubble = ({ cart, setCart }) => {
 
   return (
     <div className="ai-chat-container">
+      {/* chat window */}
       {(isOpen || isClosing) && (
         <div className={`ai-chat-window ${isClosing ? 'closing' : ''}`}>
+          {/* chat header */}
           <div className="ai-chat-header">
             <div className="ai-chat-title">
               <div className="ai-bot-icon">
@@ -100,6 +100,7 @@ const AiChatBubble = ({ cart, setCart }) => {
               <X size={20} />
             </button>
           </div>
+          {/* message history */}
           <div className="ai-chat-messages">
             <div className="ai-message bot">
               <p>Hi! I am FoodieAI. How can I help you order today?</p>
@@ -129,6 +130,7 @@ const AiChatBubble = ({ cart, setCart }) => {
             )}
             <div ref={messagesEndRef} />
           </div>
+          {/* message input form */}
           <form onSubmit={handleSubmit} className="ai-chat-input-area">
             <input
               type="text"
@@ -144,6 +146,7 @@ const AiChatBubble = ({ cart, setCart }) => {
         </div>
       )}
 
+      {/* open chat button */}
       <button
         className={`ai-chat-bubble-btn ${isOpen || isClosing ? 'hidden' : ''}`}
         onClick={() => setIsOpen(true)}

@@ -4,6 +4,7 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { Food } from "../models/foodItems.model.js";
 
+//  ===== add a review and rating for a food item =====
 const addReview = asyncHandler(async (req, res) => {
     const { content, foodId, rating } = req.body
 

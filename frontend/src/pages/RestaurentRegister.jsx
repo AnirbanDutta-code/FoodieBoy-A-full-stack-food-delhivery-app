@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { restaurantAPI } from '../services/api'
 import './Auth.css'
+import { LocateIcon, LocateFixed } from 'lucide-react'
 
 export default function RegisterRestaurent() {
   const [formData, setFormData] = useState({
@@ -15,7 +16,9 @@ export default function RegisterRestaurent() {
   const [loading, setLoading] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const navigate = useNavigate()
+  const [coords, setCoords] = useState(null);
 
+  //  ======== handel form change
   const handleChange = (e) => {
     const { name, value, type, files } = e.target
     setFormData(prev => ({
@@ -24,6 +27,28 @@ export default function RegisterRestaurent() {
     }))
   }
 
+
+  //============ get geolocator from frontend ========
+
+  const getLocation = () => {
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setCoords({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        });
+      },
+      (error) => {
+        alert(`Error: ${error.message}`);
+      }
+    );
+  };
+
+  //================ handel form submit =========  
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -35,6 +60,8 @@ export default function RegisterRestaurent() {
       formDataObj.append('email', formData.email)
       formDataObj.append('openingTime', formData.openingTime)
       formDataObj.append('closingTime', formData.closingTime)
+      formDataObj.append('lng', coords ? coords.longitude : '')
+      formDataObj.append('lat', coords ? coords.latitude : '')
       if (formData.image) formDataObj.append('image', formData.image)
       // if (formData.coverImage) formDataObj.append('coverImage', formData.coverImage)
 
@@ -66,9 +93,9 @@ export default function RegisterRestaurent() {
             Your restaurant registration request has been submitted successfully.
             Please <strong>log out</strong> and <strong>log back in</strong> to apply the changes to your account.
           </p>
-          <button 
-            onClick={handleLogout} 
-            className="btn btn-primary" 
+          <button
+            onClick={handleLogout}
+            className="btn btn-primary"
             style={{ width: '100%', padding: '12px', fontSize: '1rem', cursor: 'pointer' }}
           >
             Log Out Now
@@ -98,31 +125,38 @@ export default function RegisterRestaurent() {
             />
           </div>
 
-
           <div className="form-group">
-            <label htmlFor="closingTime">closingTime</label>
+            <label htmlFor="openingTime">Opening Time</label>
             <input
-              type="text"
-              id="closingTime"
-              name="closingTime"
-              value={formData.closingTime}
-              onChange={handleChange}
-              required
-              placeholder="Your Restaurent closingTime"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="openingTime">openingTime</label>
-            <input
-              type="text"
+              type="time"
               id="openingTime"
               name="openingTime"
               value={formData.openingTime}
               onChange={handleChange}
               required
-              placeholder="closing time"
             />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="closingTime">Closing Time</label>
+            <input
+              type="time"
+              id="closingTime"
+              name="closingTime"
+              value={formData.closingTime}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <div className="navbar-location">
+              <button
+                type="button"
+                onClick={getLocation}>
+                {coords ? <LocateFixed size={18} /> : <LocateIcon size={20} />}
+                {coords ? 'Location Added Successfully' : 'Tap to add Restaurent Location'}
+              </button>
+            </div>
           </div>
 
           <div className="form-group">

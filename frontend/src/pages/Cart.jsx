@@ -47,7 +47,9 @@ export default function Cart({ cart, setCart }) {
     <div className="cart-container">
       <h1>Your Cart</h1>
 
+      {/* cart layout */}
       <div className="cart-content">
+        {/* cart items list */}
         <div className="cart-items">
           {Object.entries(groupedByRestaurant).map(([restaurant, items]) => (
             <div key={restaurant} className="restaurant-section">
@@ -88,6 +90,7 @@ export default function Cart({ cart, setCart }) {
           </div>
         </div>
 
+        {/* order summary section */}
         <div className="cart-summary">
           <h3>Order Summary</h3>
           <div className="summary-row">
@@ -106,6 +109,7 @@ export default function Cart({ cart, setCart }) {
             <span>Total</span>
             <span>₹{total}</span>
           </div>
+          {/* checkout button */}
           <button
             className="btn btn-primary btn-checkout"
             onClick={() => navigate('/checkout')}

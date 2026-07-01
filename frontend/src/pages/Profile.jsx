@@ -13,6 +13,14 @@ export default function Profile({ user, onLogout }) {
     confirmPassword: ''
   })
 
+  const handleLogout = () => {
+    localStorage.removeItem('user')
+    localStorage.removeItem('token')
+    localStorage.removeItem('cart')
+    window.location.href = '/'
+  }
+
+
   useEffect(() => {
     if (!user) {
       navigate('/login')
@@ -41,6 +49,7 @@ export default function Profile({ user, onLogout }) {
   return (
     <div className="profile-container">
       <div className="profile-card">
+        {/* profile header */}
         <div className="profile-header">
           <div className="profile-avatar">
             {user.avatar ? (
@@ -53,6 +62,7 @@ export default function Profile({ user, onLogout }) {
           <p>@{user.username}</p>
         </div>
 
+        {/* account information */}
         <div className="profile-details">
           <h3>Account Information</h3>
 
@@ -81,8 +91,17 @@ export default function Profile({ user, onLogout }) {
               <p>{user.isRestaurent ? 'Restaurant' : 'Customer'}</p>
             </div>
           </div>
+          <li className="nav-item">
+            <button className="nav-link logout-btn" onClick={() => {
+              handleLogout()
+            }}>
+              <LogOut size={18} />
+              <span>Logout</span>
+            </button>
+          </li>
         </div>
 
+        {/* password management */}
         {!changePassword ? (
           <div className="profile-actions">
             <button
@@ -159,6 +178,7 @@ export default function Profile({ user, onLogout }) {
         )}
       </div>
 
+      {/* restaurant controls */}
       {user.isRestaurent ? <RestaurantControl user={user} /> : <p ><Link className="btn btn-danger" to="/restaurentregister"> Resgister as Restaurent</Link></p>}
     </div>
   )

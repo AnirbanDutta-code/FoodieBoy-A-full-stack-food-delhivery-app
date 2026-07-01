@@ -7,6 +7,7 @@ import { Restaurent } from "../models/restaurents.model.js";
 
 
 
+//  ===== helper: calculate total price from orderItems array =====
 const calculateOrderPrice = async (orderItems) => {
     let foodIds;
     let foods;
@@ -43,9 +44,9 @@ const calculateOrderPrice = async (orderItems) => {
 };
 
 
+//  ===== place a new food order (supports UPI and CASH payment) =====
 const orderFood = asyncHandler(async (req, res) => {
     const { foodInfo, restaurentId, paymentType } = req.body;
-    console.log(req.body)
 
     if (!foodInfo || !restaurentId || !paymentType) {
         throw new ApiError(400, "all fields are required");
@@ -76,6 +77,7 @@ const orderFood = asyncHandler(async (req, res) => {
 });
 
 
+//  ===== get all orders for the logged-in restaurent owner =====
 const getOrders = asyncHandler(async (req, res) => {
 
     const userId = req.userDetails._id
@@ -101,6 +103,7 @@ const getOrders = asyncHandler(async (req, res) => {
 })
 
 
+//  ===== list all orders placed by the logged-in user =====
 const listOrders = asyncHandler(async (req, res) => {
 
     const userId = req.userDetails._id
@@ -115,6 +118,7 @@ const listOrders = asyncHandler(async (req, res) => {
 
 })
 
+//  ===== update the status of an order (restaurent owner only) =====
 const updateOrderStatus = asyncHandler(async (req, res) => {
     const { orderId, status } = req.body;
 

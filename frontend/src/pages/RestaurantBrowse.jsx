@@ -11,50 +11,50 @@ export default function RestaurantBrowse({ cart, setCart }) {
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [availabeFoods, setAvailabeFoods] = useState();
+  const [locationStatus, setLocationStatus] = useState("detecting"); // "detecting" | "nearby" | "all" | "error"
 
-  async function getall() {
+  // Fetch ALL restaurants (fallback when location is denied)
+  async function fetchAll() {
     try {
       const response = await restaurantAPI.getAllRestaurent();
-      const mockRestaurants = response.data.data;
-      setRestaurants(mockRestaurants);
-
-
+      setRestaurants(response.data.data);
+      setLocationStatus("all");
     } catch (err) {
-      console.log(err);
-      const mockRestaurants = [
-        {
-          id: 6,
-          name: "Noodle House",
-          image: "🍜",
-          rating: 4.4,
-          items: [
-            {
-              id: 601,
-              name: "Hakka Noodles",
-              price: 219,
-              description: "Stir-fried noodles",
-            },
-            {
-              id: 602,
-              name: "Ramen",
-              price: 299,
-              description: "Japanese style",
-            },
-            {
-              id: 603,
-              name: "Spring Rolls",
-              price: 149,
-              description: "Crispy rolls",
-            },
-          ],
-        },
-      ];
-      setRestaurants(mockRestaurants);
+      console.error("Failed to fetch restaurants:", err);
+      setLocationStatus("error");
+    }
+  }
+
+  // Fetch restaurants near the user's GPS position
+  async function fetchNearby(lat, lng) {
+    try {
+      const response = await restaurantAPI.getNearby(lat, lng, 10000); // 5km radius
+      setRestaurants(response.data.data);
+      setLocationStatus("nearby");
+    } catch (err) {
+      console.error("Nearby fetch failed, falling back to all:", err);
+      fetchAll();
     }
   }
 
   useEffect(() => {
-    getall();
+    if (!navigator.geolocation) {
+      // Browser doesn't support geolocation — fetch all
+      fetchAll();
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        // User allowed location access
+        fetchNearby(position.coords.latitude, position.coords.longitude);
+      },
+      () => {
+        // User denied or error — fall back to showing all restaurants
+        fetchAll();
+      },
+      { timeout: 8000 }
+    );
   }, []);
 
 
@@ -62,7 +62,6 @@ export default function RestaurantBrowse({ cart, setCart }) {
     const existingItemIndex = cart.findIndex(
       (cartItem) => (cartItem._id) === (item._id)
     );
-    console.log(cart)
     if (existingItemIndex > -1) {
       const newCart = [...cart];
       newCart[existingItemIndex] = {
@@ -90,29 +89,50 @@ export default function RestaurantBrowse({ cart, setCart }) {
     const response = await FoodAPI.getAllFoods(id)
 
     if (response.statusCode == 400) {
-      console.log("please select a valid id ")
+      // invalid id — handled by the API error response
     }
     setAvailabeFoods(response.data.data)
   }
 
   return (
     <div className="restaurant-browse">
-      <div className="browse-header">
-        <h1>Order from Your Favorite Restaurants</h1>
-        <div className="search-bar">
-          <input
-            type="text"
-            placeholder="Search restaurants..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </div>
-      </div>
+      {/* page header and search */}
+      {!selectedRestaurant && (
+        <div className="browse-header">
+          <h2>Restaurants with online food delivery</h2>
 
+          {/* Location status banner */}
+          <div className={`location-banner location-banner--${locationStatus}`}>
+            {locationStatus === "detecting" && <span>📍 Detecting your location...</span>}
+            {locationStatus === "nearby" && <span>📍 Showing restaurants near you</span>}
+            {locationStatus === "all" && <span>🌐 Showing all restaurants (location not available)</span>}
+            {locationStatus === "error" && <span>⚠️ Could not load restaurants</span>}
+          </div>
+
+          <div className="search-bar">
+            <input
+              type="text"
+              placeholder="Search for restaurant, cuisine or a dish"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* restaurants grid view */}
       {!selectedRestaurant ? (
-        <div className="restaurants-grid">
+
+        < div className="restaurants-grid">
           {filteredRestaurants.map((restaurant) => (
-            <div key={restaurant.id} className="restaurant-card">
+            <div
+              key={restaurant.id}
+              className="restaurant-card"
+              onClick={() => {
+                setSelectedRestaurant(restaurant);
+                getAllFoods(restaurant._id);
+              }}
+            >
               <div className="restaurant-image">
                 {restaurant.image && (
                   restaurant.image.startsWith("http") ||
@@ -123,35 +143,39 @@ export default function RestaurantBrowse({ cart, setCart }) {
                 ) ? (
                   <img src={restaurant.image} alt={restaurant.name} className="restaurant-img" />
                 ) : (
-                  restaurant.image
+                  <div className="restaurant-img-placeholder">{restaurant.image || "🍽️"}</div>
                 )}
+                {/* Optional Swiggy PRO/Discount badge could go here */}
+                {/* <div className="restaurant-offer-badge">₹150 OFF</div> */}
               </div>
-              <h3>{restaurant.name}</h3>
-              <div className="restaurant-info">
-                <span className="rating">
-                  <Star size={16} fill="var(--primary-color)" stroke="var(--primary-color)" /> {restaurant.rating || 4.2}
-                </span>
-                <span className="opening-time">
-                  <Clock size={16} /> {restaurant.openingTime}
-                </span>
-                <span className="closing-time">
-                  <Clock size={16} /> {restaurant.closingTime}
-                </span>
+
+              <div className="restaurant-card-content">
+                <h3>{restaurant.name}</h3>
+
+                <div className="restaurant-rating-time">
+                  <span className="rating-badge">
+                    <Star size={14} fill="white" stroke="white" />
+                    <span>{restaurant.rating || "4.2"}</span>
+                  </span>
+                  <span className="dot-separator">•</span>
+                  {/* <span className="delivery-time">
+                    35-40 mins
+                  </span> */}
+                </div>
+
+                <div className="restaurant-meta-cuisines">
+                  {restaurant.cuisines && restaurant.cuisines.length > 0 ? (
+                    <p>{restaurant.cuisines.join(", ")}</p>
+                  ) : null}
+                  {restaurant.location?.city && (
+                    <p>{restaurant.location.city}</p>
+                  )}
+                </div>
               </div>
-              <button
-                className="btn btn-primary btn-small"
-                onClick={() => {
-                  setSelectedRestaurant(restaurant);
-                  getAllFoods(restaurant._id);
-                }}
-              >
-                View Menu
-              </button>
             </div>
           ))}
         </div>
       ) : (
-
         <div className="menu-view">
           <button
             className="back-btn"
@@ -163,8 +187,9 @@ export default function RestaurantBrowse({ cart, setCart }) {
           <div className="restaurant-detail-header">
             <h2>{selectedRestaurant.name}</h2>
             <div className="restaurant-meta-info">
-              <span className="rating">
-                <Star size={18} fill="var(--primary-color)" stroke="var(--primary-color)" /> {selectedRestaurant.rating || "4.2"}
+              <span className="rating-badge large">
+                <Star size={16} fill="white" stroke="white" />
+                <span>{selectedRestaurant.rating || "4.2"}</span>
               </span>
               <span className="timing">
                 <Clock size={16} /> {selectedRestaurant.openingTime} - {selectedRestaurant.closingTime}
@@ -190,7 +215,8 @@ export default function RestaurantBrowse({ cart, setCart }) {
             )}
           </div>
         </div>
-      )}
-    </div>
+      )
+      }
+    </div >
   );
 }

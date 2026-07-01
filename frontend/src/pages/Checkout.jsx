@@ -72,7 +72,9 @@ export default function Checkout({ cart }) {
   };
 
   if (success) {
+    {/* order success screen */ }
     return (
+
       <div className="order-success-screen">
         <div className="success-card">
           <div className="success-checkmark-wrapper">
@@ -100,7 +102,9 @@ export default function Checkout({ cart }) {
 
       <h1>Checkout</h1>
 
+      {/* checkout form and summary */}
       <div className="checkout-content">
+        {/* payment selection section */}
         <div className="checkout-main">
           {error && <div className="checkout-error">{error}</div>}
 
@@ -151,7 +155,7 @@ export default function Checkout({ cart }) {
           </div>
         </div>
 
-        {/* Order Summary Sidebar */}
+        {/* order summary sidebar */}
         <div className="checkout-sidebar">
           <h3>Order Summary</h3>
           <div className="checkout-summary-items">

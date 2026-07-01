@@ -6,11 +6,11 @@ import mongoose from "mongoose";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { Restaurent } from "../models/restaurents.model.js";
 
+//  ===== add a new food item to the restaurent menu =====
 const addFoodItem = asyncHandler(async (req, res) => {
   // console.log(req.body)
 
   const { name, price, isNonVeg, isSpicy, description } = req.body;
-  console.log(req.body);
 
   if (price <= 10) {
     throw new ApiError(400, "price should not be les then 10  ");
@@ -51,22 +51,22 @@ const addFoodItem = asyncHandler(async (req, res) => {
     .json(new ApiResponse(200, "food item added sucessfully"));
 });
 
+//  ===== get all food items belonging to the logged-in restaurent owner =====
 const getAllFood = asyncHandler(async (req, res) => {
   const userId = req.userDetails._id
 
   const restaurentId = await Restaurent.findOne({ "belongsTo": userId }).select("_id");
-  console.log(restaurentId._id)
   const food = await Food.find({ "restaurent": restaurentId }).select("-createdAt -__v -updatedAt");
   if (!food) {
     throw new ApiError(400, "No food belogs to this restaurent");
   }
-  console.log(food)
   return res
     .status(200)
     .json(new ApiResponse(200, food, "foods fetched successful"));
 });
 
 
+//  ===== get food list for a specific restaurent by restaurentId (query param) =====
 const getFoodList = asyncHandler(async (req, res) => {
   // console.log(req.query)
 
@@ -74,10 +74,8 @@ const getFoodList = asyncHandler(async (req, res) => {
     throw new ApiError(400, "please give restaurent id")
   }
   const restaurentId = req.query.id
-  console.log(restaurentId)
 
   const foods = await Food.find({ "restaurent": restaurentId }).select("-createdAt -__v -updatedAt")
-  console.log(foods)
 
   return res
     .status(200)
@@ -85,6 +83,7 @@ const getFoodList = asyncHandler(async (req, res) => {
 
 })
 
+//  ===== list all foods with sorting options (price / updatedAt) =====
 const listFoods = asyncHandler(async (req, res) => {
 
   if (!req.body.sortby) {

@@ -8,6 +8,7 @@ import mongoose from "mongoose";
 import bcrypt from "bcrypt"
 
 // ================== Generate Access and Refresh Token ==================
+//  ===== helper: generate access and refresh tokens for a user =====
 const generateAccessAndRefreshToken = async (userId) => {
     try {
         const user = await User.findById(userId)
@@ -20,8 +21,6 @@ const generateAccessAndRefreshToken = async (userId) => {
         return { accessToken, refreshToken }
     }
     catch (error) {
-
-        console.log(error)
         // throw new ApiError(500, `Something went wrong while generating referesh and access token ${error}`)
     }
 }
@@ -30,11 +29,11 @@ const generateAccessAndRefreshToken = async (userId) => {
 
 // =========================== REGISTRATION HANDEL  ===============================
 
+//  ===== register a new user (with avatar upload to cloudinary) =====
 const registerUser = asyncHandler(async (req, res) => {
 
     // ============================== Validate Input Fields 
     const { fullName, userName, email, password } = req.body
-    console.log(req.body)
 
     if ([fullName, userName, email, password].some((field) => field?.trim() === "")) {
         throw new ApiError(400, "All fields are required")
@@ -96,8 +95,6 @@ const registerUser = asyncHandler(async (req, res) => {
     const createdUser = await User.findById(newUser._id).select(
         "-password -refreshToken"
     )
-    console.log(createdUser);
-
     if (!createdUser) {
         throw new ApiError(500, "Something went wrong while registering the user")
     }
@@ -145,6 +142,7 @@ Example Response on Success (201):
 */
 // ============================== LOGIN HANDEL =============================
 
+//  ===== login user and return access + refresh tokens =====
 const loginUser = asyncHandler(async (req, res) => {
 
     if (!req.body || Object.keys(req.body).length === 0) {
@@ -160,7 +158,6 @@ const loginUser = asyncHandler(async (req, res) => {
     const userExists = await User.findOne({ email: email })
 
     if (!userExists) {
-        console.log(email, password)
         throw new ApiError(500, "No user found with this email")
     }
 
@@ -189,6 +186,7 @@ const loginUser = asyncHandler(async (req, res) => {
 )
 
 
+//  ===== logout user and clear auth cookies =====
 const logoutUser = asyncHandler(async (req, res) => {
 
     await User.findByIdAndUpdate(req.userDetails._id,
@@ -217,6 +215,7 @@ const logoutUser = asyncHandler(async (req, res) => {
 })
 
 
+//  ===== change user password (requires old password verification) =====
 const changePassword = asyncHandler(async (req, res) => {
 
     const { oldPassword, newPassword } = req.body

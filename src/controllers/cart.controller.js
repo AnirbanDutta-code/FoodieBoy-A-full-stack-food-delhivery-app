@@ -5,6 +5,8 @@ import { ApiResponse } from "../utils/ApiResponse.js";
 import { Restaurent } from "../models/restaurents.model.js";
 import { calculateOrderPrice } from "./order.controller.js";
 
+
+//  ===== handel reqests for handeling cart  by user ===
 const addToCart = asyncHandler(async (req, res) => {
 
     const { foodInfo, restaurentId } = req.body;

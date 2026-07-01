@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   registerAsRestaurent,
   getAllRestaurent,
+  getNearbyRestaurents,
 } from "../controllers/restaurents.controller.js";
 import { addFoodItem, getAllFood } from "../controllers/foodItems.controller.js";
 import { Upload } from "../middlewares/mutter.middleware.js";
@@ -30,7 +31,10 @@ router.route("/addFoodItem").post(
   addFoodItem
 );
 
-router.route("/getAllRestaurent").get(getAllRestaurent)
+router.route("/getAllRestaurent").get(getAllRestaurent);
+
+// GET /restaurent/getNearby?lat=22.57&lng=88.36&radius=5000
+router.route("/getNearby").get(getNearbyRestaurents);
 
 router.route("/getFoods").get(verifyJwtToken, getAllFood);
 export default router;

@@ -1,3 +1,4 @@
+//  ===== custom error class that extends Error with statusCode and success=false =====
 class ApiError extends Error {
     constructor(
         statusCode,

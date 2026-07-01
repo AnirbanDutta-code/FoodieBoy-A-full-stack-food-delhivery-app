@@ -5,6 +5,7 @@ import { verifyJwtToken } from "../middlewares/auth.middleware.js";
 
 const router = Router()
 
+//  ===== POST /users/register — register a new user with avatar upload =====
 router.route("/register").post(
     Upload.fields([
         {
@@ -19,7 +20,12 @@ router.route("/register").post(
     registerUser
 )
 
+//  ===== POST /users/login — authenticate user and return tokens =====
 router.route("/login").post(loginUser)
+
+//  ===== POST /users/logout — logout and clear auth cookies (auth required) =====
 router.route("/logout").post(verifyJwtToken, logoutUser)
+
+//  ===== POST /users/changePassword — change password (auth required) =====
 router.route("/changePassword").post(verifyJwtToken, changePassword)
 export default router

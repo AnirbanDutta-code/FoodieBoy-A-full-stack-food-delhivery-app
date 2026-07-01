@@ -12,6 +12,7 @@ export default function Login({ setUser }) {
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
+  // ==== handel input change====
   const handleChange = (e) => {
     const { name, value } = e.target
     setFormData(prev => ({
@@ -20,6 +21,7 @@ export default function Login({ setUser }) {
     }))
   }
 
+  // ==== handel form submit====
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
@@ -36,7 +38,6 @@ export default function Login({ setUser }) {
       navigate('/')
     } catch (err) {
       setError((err.response?.status == 500) ? 'No user found' : (err.response?.status == 401) ? 'Invalid password' : 'Login failed. Please try again.')
-      // console.log(err.response?.status)
     } finally {
       setLoading(false)
     }
@@ -49,7 +50,7 @@ export default function Login({ setUser }) {
         <p>Sign in to your Delhivery account</p>
 
         {error && <div className="error-message">{error}</div>}
-
+        {/* login form */}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="email">Email </label>
@@ -75,12 +76,12 @@ export default function Login({ setUser }) {
               placeholder="Enter your password"
             />
           </div>
-
+          {/* submit button */}
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
+        {/* register option */}
         <div className="auth-footer">
           <p>Don't have an account? <Link to="/register">Sign Up</Link></p>
           <a href="#" className="forgot-password">Forgot Password?</a>

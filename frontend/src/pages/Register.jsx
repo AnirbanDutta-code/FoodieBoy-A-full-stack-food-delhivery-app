@@ -61,6 +61,7 @@ export default function Register({ setUser }) {
 
         {error && <div className="error-message">{error}</div>}
 
+        {/* register form */}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label htmlFor="username">Username</label>
@@ -125,11 +126,13 @@ export default function Register({ setUser }) {
             />
           </div>
 
+          {/* submit button */}
           <button type="submit" className="btn btn-primary" disabled={loading}>
             {loading ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
 
+        {/* login option */}
         <div className="auth-footer">
           <p>Already have an account? <Link to="/login">Sign In</Link></p>
         </div>

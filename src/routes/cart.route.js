@@ -4,6 +4,7 @@ import { Router } from "express";
 
 const router = Router();
 
+//  ===== POST /cart/addtocart — add item to cart (auth required) =====
 router.route("/addtocart").post(verifyJwtToken, addToCart)
 
 export default router

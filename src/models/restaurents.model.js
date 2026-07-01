@@ -27,6 +27,17 @@ const restaurentSchema = new Schema(
       type: Number,
       required: true,
     },
+    location: {
+      type: {
+        type: String,
+        enum: ["Point"],
+        required: true,
+      },
+      coordinates: {
+        type: [Number],    // [longitude, latitude]  ← note: lng first, then lat
+        required: true,
+      }
+    },
   },
   {
     timestamps: true,
@@ -34,5 +45,8 @@ const restaurentSchema = new Schema(
 );
 
 restaurentSchema.plugin(mongooseAggregatePaginate);
+
+// 2dsphere index enables geospatial queries ($nearSphere, $geoWithin etc.)
+restaurentSchema.index({ location: "2dsphere" });
 
 export const Restaurent = mongoose.model("Restaurent", restaurentSchema);

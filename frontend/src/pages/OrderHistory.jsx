@@ -45,6 +45,7 @@ export default function OrderHistory() {
   };
 
   if (loading) {
+    {/* loading state */ }
     return (
       <div className="order-history-loading">
         <div className="loading-spinner"></div>
@@ -57,8 +58,10 @@ export default function OrderHistory() {
     <div className="order-history-page">
       <h1>Your Order History</h1>
 
+      {/* error message */}
       {error && <div className="order-history-error">{error}</div>}
 
+      {/* empty state or orders list */}
       {orders.length === 0 ? (
         <div className="order-history-empty">
           <ClipboardList size={60} />
@@ -69,59 +72,60 @@ export default function OrderHistory() {
           </Link>
         </div>
       ) : (
-        <div className="orders-list">
-          {orders.map((order) => (
-            <div key={order._id} className="order-card">
-              <div className="order-card-header">
-                <div className="header-left">
-                  <h3>{order.restaurant?.name || "Restaurant"}</h3>
-                  <div className="order-date">
-                    <Clock size={14} />
-                    <span>{formatDate(order.createdAt)}</span>
-                  </div>
-                </div>
-                <div className="header-right">
-                  <span className={`status-pill ${getStatusClass(order.status)}`}>
-                    {order.status}
-                  </span>
-                </div>
-              </div>
-
-              <div className="order-card-body">
-                <div className="order-items-summary">
-                  {order.orderItems.map((item) => (
-                    <div key={item._id} className="order-item-row">
-                      <span className="item-name-quantity">
-                        <ShoppingBag size={14} />
-                        <strong>{item.quantity}x</strong> {item.foodItem?.name || "Food Item"}
-                      </span>
-                      <span className="item-price-sum">
-                        ₹{(item.foodItem?.price || 0) * item.quantity}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="order-footer-details">
-                  <div className="detail-item">
-                    <MapPin size={14} />
-                    <span><strong>Delivery to:</strong> {order.deliveryAddress}</span>
-                  </div>
-                  <div className="detail-item">
-                    <Banknote size={14} />
-                    <span><strong>Payment Method:</strong> {order.paymentMethod}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="order-card-footer">
-                <span>Total Paid</span>
-                <span className="footer-total">₹{order.totalPrice}</span>
+        < div className="orders-list">
+      {orders.map((order) => (
+        <div key={order._id} className="order-card">
+          <div className="order-card-header">
+            <div className="header-left">
+              <h3>{order.restaurant?.name || "Restaurant"}</h3>
+              <div className="order-date">
+                <Clock size={14} />
+                <span>{formatDate(order.createdAt)}</span>
               </div>
             </div>
-          ))}
+            <div className="header-right">
+              <span className={`status-pill ${getStatusClass(order.status)}`}>
+                {order.status}
+              </span>
+            </div>
+          </div>
+
+          <div className="order-card-body">
+            <div className="order-items-summary">
+              {order.orderItems.map((item) => (
+                <div key={item._id} className="order-item-row">
+                  <span className="item-name-quantity">
+                    <ShoppingBag size={14} />
+                    <strong>{item.quantity}x</strong> {item.foodItem?.name || "Food Item"}
+                  </span>
+                  <span className="item-price-sum">
+                    ₹{(item.foodItem?.price || 0) * item.quantity}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="order-footer-details">
+              <div className="detail-item">
+                <MapPin size={14} />
+                <span><strong>Delivery to:</strong> {order.deliveryAddress}</span>
+              </div>
+              <div className="detail-item">
+                <Banknote size={14} />
+                <span><strong>Payment Method:</strong> {order.paymentMethod}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="order-card-footer">
+            <span>Total Paid</span>
+            <span className="footer-total">₹{order.totalPrice}</span>
+          </div>
         </div>
-      )}
+      ))}
     </div>
+  )
+}
+    </div >
   );
 }
